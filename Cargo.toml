@@ -232,6 +232,10 @@ name = "rand_tests"
 path = "tests/rand_tests.rs"
 
 [[test]]
+name = "rsa_erasure_tests"
+path = "tests/rsa_erasure_tests.rs"
+
+[[test]]
 name = "rsa_tests"
 path = "tests/rsa_tests.rs"
 
