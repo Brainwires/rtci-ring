@@ -93,7 +93,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ring"
+name = "rtci-ring"
 version = "0.17.14"
 dependencies = [
  "cc",
