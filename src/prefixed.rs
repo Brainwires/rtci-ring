@@ -2,7 +2,7 @@
 macro_rules! core_name_and_version {
     () => {
         concat!(
-            env!("CARGO_PKG_NAME"),
+            "rtci_ring", // rtci fork; see build.rs
             "_core_",
             env!("CARGO_PKG_VERSION_MAJOR"),
             "_",

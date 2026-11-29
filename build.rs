@@ -274,7 +274,9 @@ fn main() {
 
     // Keep in sync with `core_name_and_version!` in prefixed.rs.
     let core_name_and_version = [
-        &env::var("CARGO_PKG_NAME").unwrap(),
+        // rtci fork: a C-identifier name of its own, so that this crate's symbols do not clash
+        // with upstream ring's when both are linked (the package name has a hyphen).
+        "rtci_ring",
         "core",
         &env::var("CARGO_PKG_VERSION_MAJOR").unwrap(),
         &env::var("CARGO_PKG_VERSION_MINOR").unwrap(),
