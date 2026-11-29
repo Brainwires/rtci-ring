@@ -11,7 +11,7 @@
 
 [package]
 # rtci fork of ring 0.17.14 (https://github.com/briansmith/ring): key material in heap
-# allocations is overwritten before it is freed. Library name stays `ring`.
+# allocations is overwritten before it is freed. Library name stays `ring`. See RTCI-FORK.md.
 edition = "2021"
 rust-version = "1.66.0"
 name = "rtci-ring"
@@ -19,6 +19,7 @@ version = "0.17.14"
 build = "build.rs"
 links = "rtci_ring_core_0_17_14_"
 include = [
+    "RTCI-FORK.md",
     "LICENSE",
     "LICENSE-other-bits",
     "LICENSE-BoringSSL",
