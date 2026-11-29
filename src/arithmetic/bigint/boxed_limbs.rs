@@ -75,7 +75,28 @@ impl<M> BoxedLimbs<M> {
         }
     }
 
-    pub(super) fn into_limbs(self) -> Box<[Limb]> {
-        self.limbs
+    pub(super) fn into_limbs(mut self) -> Box<[Limb]> {
+        // `BoxedLimbs` overwrites its limbs when dropped (below): hand the allocation over and
+        // leave an empty one behind.
+        core::mem::take(&mut self.limbs)
     }
+}
+
+/// rtci fork: limbs may hold private values (RSA primes, CRT exponents, `qInv`, and the
+/// intermediate values of a private-key operation), so they are overwritten before their
+/// allocation is freed. Volatile writes and a compiler fence keep the overwrite from being
+/// removed as a dead store.
+impl<M> Drop for BoxedLimbs<M> {
+    fn drop(&mut self) {
+        erase_limbs(&mut self.limbs);
+    }
+}
+
+/// Overwrites `limbs` with zeros in a way the optimiser keeps.
+pub(super) fn erase_limbs(limbs: &mut [Limb]) {
+    for limb in limbs.iter_mut() {
+        // SAFETY: `limb` is a valid, aligned, exclusive reference.
+        unsafe { core::ptr::write_volatile(limb, 0) };
+    }
+    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }

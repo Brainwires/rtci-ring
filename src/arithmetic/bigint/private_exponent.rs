@@ -22,6 +22,13 @@ pub struct PrivateExponent {
     limbs: Box<[Limb]>,
 }
 
+/// rtci fork: the CRT exponent is a private value: overwritten before its allocation is freed.
+impl Drop for PrivateExponent {
+    fn drop(&mut self) {
+        super::boxed_limbs::erase_limbs(&mut self.limbs);
+    }
+}
+
 impl PrivateExponent {
     // `p` is the modulus for which the exponent is in the interval [1, `p` - 1).
     pub fn from_be_bytes_padded<M>(
