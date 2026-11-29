@@ -1,3 +1,10 @@
+> **This is `rtci-ring`, a fork of [ring](https://github.com/briansmith/ring) 0.17.14 made for the
+> [rtci](https://github.com/Brainwires/rtci) WebRTC engine.** It differs from ring in one behaviour
+> (an RSA key pair's private values are overwritten before their memory is freed) and in its
+> package name and symbol prefix, so it can be linked beside ring. It is not the ring project and is
+> not endorsed by ring's authors. Use ring itself unless you need this change. Details:
+> [RTCI-FORK.md](RTCI-FORK.md). The upstream README follows unchanged.
+
 THE SOFTWARE IS PROVIDED "AS IS" AND BRIAN SMITH AND THE AUTHORS DISCLAIM
 ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES
 OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL BRIAN SMITH OR THE AUTHORS

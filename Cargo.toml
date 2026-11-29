@@ -147,7 +147,7 @@ autobins = false
 autoexamples = false
 autotests = false
 autobenches = false
-description = "An experiment."
+description = "rtci's fork of ring 0.17.14: RSA private values are erased before their memory is freed (see RTCI-FORK.md). Not the ring crate; use ring unless you need this change."
 readme = "README.md"
 keywords = [
     "crypto",
@@ -161,7 +161,7 @@ categories = [
     "no-std",
 ]
 license = "Apache-2.0 AND ISC"
-repository = "https://github.com/briansmith/ring"
+repository = "https://github.com/Brainwires/rtci-ring"
 
 [package.metadata.docs.rs]
 all-features = true
