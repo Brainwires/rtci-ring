@@ -239,6 +239,10 @@ name = "rsa_erasure_tests"
 path = "tests/rsa_erasure_tests.rs"
 
 [[test]]
+name = "chacha20_poly1305_erasure_tests"
+path = "tests/chacha20_poly1305_erasure_tests.rs"
+
+[[test]]
 name = "rsa_tests"
 path = "tests/rsa_tests.rs"
 
