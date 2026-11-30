@@ -15,9 +15,9 @@
 edition = "2021"
 rust-version = "1.66.0"
 name = "rtci-ring"
-version = "0.17.14"
+version = "0.17.1401"
 build = "build.rs"
-links = "rtci_ring_core_0_17_14_"
+links = "rtci_ring_core_0_17_1401_"
 include = [
     "RTCI-FORK.md",
     "LICENSE",
@@ -147,7 +147,7 @@ autobins = false
 autoexamples = false
 autotests = false
 autobenches = false
-description = "rtci's fork of ring 0.17.14: RSA private values are erased before their memory is freed (see RTCI-FORK.md). Not the ring crate; use ring unless you need this change."
+description = "rtci's fork of ring 0.17.14: RSA private values are erased before their memory is freed, and ChaCha20-Poly1305 leaves no key copy on the stack (see RTCI-FORK.md). Not the ring crate; use ring unless you need this change."
 readme = "README.md"
 keywords = [
     "crypto",

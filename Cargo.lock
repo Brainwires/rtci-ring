@@ -94,7 +94,7 @@ dependencies = [
 
 [[package]]
 name = "rtci-ring"
-version = "0.17.14"
+version = "0.17.1401"
 dependencies = [
  "cc",
  "cfg-if",
