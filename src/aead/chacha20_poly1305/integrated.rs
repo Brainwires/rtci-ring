@@ -89,13 +89,17 @@ pub(super) fn seal(
 
     let mut data = InOut {
         input: seal_data_in {
-            key: *key.words_less_safe(),
+            key: [0; KEY_LEN / 4],
             counter: 0,
             nonce: *nonce.as_ref(),
             extra_ciphertext: core::ptr::null(),
             extra_ciphertext_len: 0,
         },
     };
+    // rtci fork: the key words are copied into `data` in place (no temporary of a whole key
+    // array in this frame), and `data` is overwritten after the call (`super::erase_value`).
+    // SAFETY: `input` is the union's active member; its `key` is plain `u32`s.
+    unsafe { data.input.key.copy_from_slice(key.words_less_safe()) };
 
     // Encrypts `plaintext_len` bytes from `plaintext` and writes them to `out_ciphertext`.
 
@@ -115,7 +119,7 @@ pub(super) fn seal(
             let _: Option<()> = optional_cpu_features;
             tag = unsafe {
                 chacha20_poly1305_seal(output, input, len, ad, ad_len, &mut data);
-                &data.out.tag
+                data.out.tag
             };
         } else {
             let _: Sse41 = required_cpu_features;
@@ -123,19 +127,23 @@ pub(super) fn seal(
                 declare_seal! { chacha20_poly1305_seal_avx2 }
                 tag = unsafe {
                     chacha20_poly1305_seal_avx2(output, input, len, ad, ad_len, &mut data);
-                    &data.out.tag
+                    data.out.tag
                 };
+                super::erase_stack_below::<{ super::ASM_STACK_BYTES }>();
             } else {
                 declare_seal! { chacha20_poly1305_seal_sse41 }
                 tag = unsafe {
                     chacha20_poly1305_seal_sse41(output, input, len, ad, ad_len, &mut data);
-                    &data.out.tag
+                    data.out.tag
                 };
+                super::erase_stack_below::<{ super::ASM_STACK_BYTES }>();
             }
         }
     }
 
-    Ok(Tag(*tag))
+    // SAFETY: `data` is plain data (a union of `Copy` structs), not read again.
+    unsafe { super::erase_value(&mut data) };
+    Ok(Tag(tag))
 }
 
 pub(super) fn open(
@@ -164,13 +172,16 @@ pub(super) fn open(
 
     let mut data = InOut {
         input: open_data_in {
-            key: *key.words_less_safe(),
+            key: [0; KEY_LEN / 4],
             counter: 0,
             nonce: *nonce.as_ref(),
         },
     };
+    // rtci fork: as in `seal`.
+    // SAFETY: `input` is the union's active member; its `key` is plain `u32`s.
+    unsafe { data.input.key.copy_from_slice(key.words_less_safe()) };
 
-    in_out.with_input_output_len(|input, output, len| {
+    let tag = in_out.with_input_output_len(|input, output, len| {
         let ad = aad.as_ref().as_ptr();
         let ad_len = aad.as_ref().len();
 
@@ -184,7 +195,7 @@ pub(super) fn open(
                 let _: Option<()> = optional_cpu_features;
                 tag = unsafe {
                     chacha20_poly1305_open(output, input, len, ad, ad_len, &mut data);
-                    &data.out.tag
+                    data.out.tag
                 };
             } else {
                 let _: Sse41 = required_cpu_features;
@@ -192,20 +203,25 @@ pub(super) fn open(
                     declare_open! { chacha20_poly1305_open_avx2 }
                     tag = unsafe {
                         chacha20_poly1305_open_avx2(output, input, len, ad, ad_len, &mut data);
-                        &data.out.tag
+                        data.out.tag
                     };
+                    super::erase_stack_below::<{ super::ASM_STACK_BYTES }>();
                 } else {
                     declare_open! { chacha20_poly1305_open_sse41 }
                     tag = unsafe {
                         chacha20_poly1305_open_sse41(output, input, len, ad, ad_len, &mut data);
-                        &data.out.tag
+                        data.out.tag
                     };
+                    super::erase_stack_below::<{ super::ASM_STACK_BYTES }>();
                 }
             }
         }
 
-        Ok(Tag(*tag))
-    })
+        Ok(Tag(tag))
+    });
+    // SAFETY: as in `seal`.
+    unsafe { super::erase_value(&mut data) };
+    tag
 }
 
 // Keep in sync with BoringSSL's `chacha20_poly1305_open_data` and
